@@ -5,10 +5,13 @@ namespace StudentRecordsSystem
     public partial class MainForm : Form
     {
         private readonly StudentRepository _repository = new();
+        private readonly string _signedInUsername;
 
-        public MainForm()
+        public MainForm(string signedInUsername)
         {
+            _signedInUsername = signedInUsername;
             InitializeComponent();
+            Text = $"Student Records System - {_signedInUsername}";
             btnRemove.Enabled = false;
             btnUpdate.Enabled = false;
             Load += MainForm_Load;
