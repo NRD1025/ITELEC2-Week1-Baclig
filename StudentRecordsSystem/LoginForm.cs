@@ -2,59 +2,15 @@ using Microsoft.Data.SqlClient;
 
 namespace StudentRecordsSystem;
 
-internal sealed class LoginForm : Form
+internal sealed partial class LoginForm : Form
 {
     private readonly StudentRepository _repository = new();
-    private readonly TextBox _usernameTextBox = new();
-    private readonly TextBox _passwordTextBox = new();
-    private readonly TextBox _confirmPasswordTextBox = new();
-    private readonly Label _statusLabel = new();
 
     public string Username { get; private set; } = string.Empty;
 
     public LoginForm()
     {
-        Text = "Student Records System - Sign in";
-        StartPosition = FormStartPosition.CenterScreen;
-        FormBorderStyle = FormBorderStyle.FixedDialog;
-        MaximizeBox = false;
-        MinimizeBox = false;
-        ClientSize = new Size(380, 300);
-        AcceptButton = null;
-        CancelButton = null;
-
-        var usernameLabel = new Label { Text = "Username", Left = 24, Top = 24, AutoSize = true };
-        _usernameTextBox.SetBounds(24, 46, 332, 28);
-
-        var passwordLabel = new Label { Text = "Password", Left = 24, Top = 82, AutoSize = true };
-        _passwordTextBox.SetBounds(24, 104, 332, 28);
-        _passwordTextBox.UseSystemPasswordChar = true;
-
-        var confirmPasswordLabel = new Label { Text = "Confirm password (for new accounts)", Left = 24, Top = 140, AutoSize = true };
-        _confirmPasswordTextBox.SetBounds(24, 162, 332, 28);
-        _confirmPasswordTextBox.UseSystemPasswordChar = true;
-
-        var signInButton = new Button { Text = "Sign in", Left = 24, Top = 204, Width = 150, Height = 32 };
-        signInButton.Click += SignInButton_Click;
-
-        var createAccountButton = new Button { Text = "Create account", Left = 206, Top = 204, Width = 150, Height = 32 };
-        createAccountButton.Click += CreateAccountButton_Click;
-
-        _statusLabel.SetBounds(24, 248, 332, 42);
-        _statusLabel.ForeColor = Color.DarkRed;
-
-        Controls.AddRange(
-        [
-            usernameLabel,
-            _usernameTextBox,
-            passwordLabel,
-            _passwordTextBox,
-            confirmPasswordLabel,
-            _confirmPasswordTextBox,
-            signInButton,
-            createAccountButton,
-            _statusLabel
-        ]);
+        InitializeComponent();
     }
 
     private void SignInButton_Click(object? sender, EventArgs e)
