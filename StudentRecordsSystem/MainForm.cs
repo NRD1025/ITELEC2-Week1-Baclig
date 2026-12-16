@@ -1,4 +1,5 @@
 using Microsoft.Data.SqlClient;
+using System.Text;
 
 namespace StudentRecordsSystem
 {
@@ -15,10 +16,13 @@ namespace StudentRecordsSystem
             btnRemove.Enabled = false;
             btnUpdate.Enabled = false;
             Load += MainForm_Load;
+            FormClosing += MainForm_FormClosing;
         }
 
         private void MainForm_Load(object? sender, EventArgs e)
         {
+            LoadLastCourse();
+
             try
             {
                 LoadStudents();
@@ -28,6 +32,67 @@ namespace StudentRecordsSystem
             {
                 ShowDatabaseError(ex);
             }
+        }
+
+        private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
+        {
+            SaveLastCourse();
+        }
+
+        private void LoadLastCourse()
+        {
+            try
+            {
+                string settingsPath = Path.Combine(GetAppDataDirectory(), "settings.txt");
+                if (!File.Exists(settingsPath))
+                {
+                    return;
+                }
+
+                string savedCourse = File.ReadAllText(settingsPath).Trim();
+                if (cmbCourse.Items.Contains(savedCourse))
+                {
+                    cmbCourse.SelectedItem = savedCourse;
+                }
+                else if (!string.IsNullOrEmpty(savedCourse))
+                {
+                    cmbCourse.Text = savedCourse;
+                }
+            }
+            catch (UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, "The saved course setting could not be read because access was denied.", "Settings unavailable", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (IOException)
+            {
+                MessageBox.Show(this, "The saved course setting could not be read. You can continue without it.", "Settings unavailable", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void SaveLastCourse()
+        {
+            try
+            {
+                string settingsPath = Path.Combine(GetAppDataDirectory(), "settings.txt");
+                File.WriteAllText(settingsPath, cmbCourse.Text.Trim());
+            }
+            catch (UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, "The course setting could not be saved because access was denied.", "Settings not saved", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (IOException)
+            {
+                MessageBox.Show(this, "The course setting could not be saved. Check available disk space and try again.", "Settings not saved", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private static string GetAppDataDirectory()
+        {
+            string directory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "StudentRecordsSystem");
+            Directory.CreateDirectory(directory);
+            return directory;
         }
 
         private void BtnAdd_Click(object sender, EventArgs e)
@@ -119,6 +184,48 @@ namespace StudentRecordsSystem
                 ShowDatabaseError(ex);
             }
         }
+
+        private void BtnExportCsv_Click(object? sender, EventArgs e)
+        {
+            using var dialog = new SaveFileDialog
+            {
+                AddExtension = true,
+                DefaultExt = "csv",
+                FileName = "student-records.csv",
+                Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+                Title = "Export student records"
+            };
+
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+            {
+                return;
+            }
+
+            try
+            {
+                List<StudentRecord> students = _repository.GetAll();
+                var rows = new List<string> { "StudentId,FullName,Course,YearLevel" };
+                rows.AddRange(students.Select(student =>
+                    $"{student.StudentId},{EscapeCsv(student.FullName)},{EscapeCsv(student.Course)},{student.YearLevel}"));
+                File.WriteAllLines(dialog.FileName, rows, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+                lblStatus.Text = "Student report exported successfully.";
+            }
+            catch (UnauthorizedAccessException)
+            {
+                lblStatus.Text = "The report could not be saved because access was denied.";
+            }
+            catch (IOException)
+            {
+                lblStatus.Text = "The report could not be saved. Check the file path and available disk space.";
+            }
+            catch (Exception ex) when (IsDatabaseError(ex))
+            {
+                ShowDatabaseError(ex);
+            }
+        }
+
+        private static string EscapeCsv(string value) =>
+            $"\"{value.Replace("\"", "\"\"")}\"";
 
         private void BtnClear_Click(object sender, EventArgs e)
         {

@@ -19,6 +19,7 @@
         private Button btnRemove = null!;
         private Button btnUpdate = null!;
         private Button btnClear = null!;
+        private Button btnExportCsv = null!;
         private Label lblAttendance = null!;
         private ListBox lstAttendance = null!;
         private Label lblStatusCaption = null!;
@@ -58,6 +59,7 @@
             btnRemove = new Button();
             btnUpdate = new Button();
             btnClear = new Button();
+            btnExportCsv = new Button();
             lblAttendance = new Label();
             lstAttendance = new ListBox();
             lblStatusCaption = new Label();
@@ -185,9 +187,20 @@
             btnClear.Text = "Clear";
             btnClear.UseVisualStyleBackColor = true;
             btnClear.Click += BtnClear_Click;
-            // 
+            //
+            // btnExportCsv
+            //
+            btnExportCsv.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnExportCsv.Location = new Point(550, 268);
+            btnExportCsv.Name = "btnExportCsv";
+            btnExportCsv.Size = new Size(170, 30);
+            btnExportCsv.TabIndex = 11;
+            btnExportCsv.Text = "Export CSV Report";
+            btnExportCsv.UseVisualStyleBackColor = true;
+            btnExportCsv.Click += BtnExportCsv_Click;
+            //
             // lblAttendance
-            // 
+            //
             lblAttendance.AutoSize = true;
             lblAttendance.Location = new Point(40, 278);
             lblAttendance.Name = "lblAttendance";
@@ -247,6 +260,7 @@
             Controls.Add(btnRemove);
             Controls.Add(btnUpdate);
             Controls.Add(btnClear);
+            Controls.Add(btnExportCsv);
             Controls.Add(lblAttendance);
             Controls.Add(lstAttendance);
             Controls.Add(lblStatusCaption);
