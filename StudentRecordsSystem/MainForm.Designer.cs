@@ -24,6 +24,7 @@
         private ListBox lstAttendance = null!;
         private Label lblStatusCaption = null!;
         private Label lblStatus = null!;
+        private Label lblVersion = null!;
 
         /// <summary>
         ///  Clean up any resources being used.
@@ -64,6 +65,7 @@
             lstAttendance = new ListBox();
             lblStatusCaption = new Label();
             lblStatus = new Label();
+            lblVersion = new Label();
             SuspendLayout();
             // 
             // lblTitle
@@ -241,9 +243,18 @@
             lblStatus.TabIndex = 10;
             lblStatus.Text = "Ready.";
             lblStatus.TextAlign = ContentAlignment.MiddleLeft;
-            // 
+            //
+            // lblVersion
+            //
+            lblVersion.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            lblVersion.Location = new Point(540, 718);
+            lblVersion.Name = "lblVersion";
+            lblVersion.Size = new Size(180, 20);
+            lblVersion.TabIndex = 12;
+            lblVersion.TextAlign = ContentAlignment.MiddleRight;
+            //
             // MainForm
-            // 
+            //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(760, 760);
@@ -265,6 +276,7 @@
             Controls.Add(lstAttendance);
             Controls.Add(lblStatusCaption);
             Controls.Add(lblStatus);
+            Controls.Add(lblVersion);
             MinimumSize = new Size(700, 760);
             Name = "MainForm";
             Text = "Student Records System";

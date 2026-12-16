@@ -24,6 +24,7 @@ internal sealed partial class LoginForm : Form
             if (credentials is null || !PasswordHasher.VerifyPassword(password, credentials.Salt, credentials.Hash))
             {
                 _statusLabel.Text = "Invalid username or password";
+                LogEvent("WARNING", $"Failed login for username={username}");
                 return;
             }
 
@@ -33,10 +34,12 @@ internal sealed partial class LoginForm : Form
         }
         catch (SqlException)
         {
+            LogEvent("ERROR", $"Login database operation failed for username={username}");
             _statusLabel.Text = "Unable to access the user database. Check the database setup and try again.";
         }
         catch (InvalidOperationException)
         {
+            LogEvent("ERROR", $"Login database operation failed for username={username}");
             _statusLabel.Text = "Unable to access the user database. Check the database setup and try again.";
         }
     }
@@ -77,13 +80,28 @@ internal sealed partial class LoginForm : Form
         }
         catch (SqlException)
         {
+            LogEvent("ERROR", $"Account creation failed for username={username}");
             _statusLabel.ForeColor = Color.DarkRed;
             _statusLabel.Text = "Unable to create the account. Check the database or choose another username.";
         }
         catch (InvalidOperationException)
         {
+            LogEvent("ERROR", $"Account creation failed for username={username}");
             _statusLabel.ForeColor = Color.DarkRed;
             _statusLabel.Text = "Unable to access the user database. Check the database setup and try again.";
+        }
+    }
+
+    private void LogEvent(string level, string message)
+    {
+        if (!AppLogger.TryWrite(level, message, out string error))
+        {
+            MessageBox.Show(
+                this,
+                $"The event could not be written to the application log: {error}",
+                "Logging unavailable",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
         }
     }
 }

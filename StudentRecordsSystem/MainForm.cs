@@ -13,6 +13,7 @@ namespace StudentRecordsSystem
             _signedInUsername = signedInUsername;
             InitializeComponent();
             Text = $"Student Records System - {_signedInUsername}";
+            lblVersion.Text = $"Version: {Application.ProductVersion}";
             btnRemove.Enabled = false;
             btnUpdate.Enabled = false;
             Load += MainForm_Load;
@@ -79,10 +80,12 @@ namespace StudentRecordsSystem
             catch (UnauthorizedAccessException)
             {
                 MessageBox.Show(this, "The course setting could not be saved because access was denied.", "Settings not saved", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppendLogFailure("course setting save");
             }
             catch (IOException)
             {
                 MessageBox.Show(this, "The course setting could not be saved. Check available disk space and try again.", "Settings not saved", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AppendLogFailure("course setting save");
             }
         }
 
@@ -111,6 +114,7 @@ namespace StudentRecordsSystem
             catch (Exception ex) when (IsDatabaseError(ex))
             {
                 ShowDatabaseError(ex);
+                AppendLogFailure("student add");
             }
         }
 
@@ -142,6 +146,7 @@ namespace StudentRecordsSystem
             catch (Exception ex) when (IsDatabaseError(ex))
             {
                 ShowDatabaseError(ex);
+                AppendLogFailure("student update");
             }
         }
 
@@ -182,6 +187,7 @@ namespace StudentRecordsSystem
             catch (Exception ex) when (IsDatabaseError(ex))
             {
                 ShowDatabaseError(ex);
+                AppendLogFailure("student delete");
             }
         }
 
@@ -213,10 +219,12 @@ namespace StudentRecordsSystem
             catch (UnauthorizedAccessException)
             {
                 lblStatus.Text = "The report could not be saved because access was denied.";
+                AppendLogFailure("CSV report save");
             }
             catch (IOException)
             {
                 lblStatus.Text = "The report could not be saved. Check the file path and available disk space.";
+                AppendLogFailure("CSV report save");
             }
             catch (Exception ex) when (IsDatabaseError(ex))
             {
@@ -325,6 +333,15 @@ namespace StudentRecordsSystem
         private void ShowDatabaseError(Exception exception)
         {
             lblStatus.Text = $"Database error: {exception.Message}";
+        }
+
+        private void AppendLogFailure(string operation)
+        {
+            string message = $"Failed {operation} for username={_signedInUsername}";
+            if (!AppLogger.TryWrite("ERROR", message, out string error))
+            {
+                lblStatus.Text += $" | Could not write application log: {error}";
+            }
         }
 
         private static bool IsDatabaseError(Exception exception) =>
